@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una pregunta especial para ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #fbc2eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            animation: float 6s ease-in infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #e91e63;
+            font-size: 1.7rem;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        p {
+            color: #555;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #444;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #f8bbd9;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #e91e63;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 14px 35px;
+            font-size: 1.05rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        #loginBtn, #yes {
+            background: #e91e63;
+            color: white;
+            width: 100%;
+        }
+
+        #loginBtn:hover, #yes:hover {
+            background: #c2185b;
+            transform: scale(1.03);
+        }
+
+        #no {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        #no:hover {
+            background: #eee;
+        }
+
+        .message {
+            display: none;
+            margin-top: 30px;
+            font-size: 1.25rem;
+            color: #e91e63;
+            font-weight: 600;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .secondary-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #e91e63;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .secondary-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+
+    <!-- Pantalla de Login -->
+    <div class="container" id="loginScreen">
+        <h1>Bienvenida</h1>
+        <p>Por favor, ingresa tu nombre y apellido para continuar.</p>
+
+        <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" placeholder="Tu nombre" autocomplete="given-name">
+        </div>
+
+        <div class="form-group">
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" placeholder="Tu apellido" autocomplete="family-name">
+        </div>
+
+        <div class="error" id="errorMsg">Por favor, completa ambos campos.</div>
+
+        <button id="loginBtn">Continuar</button>
+        <a href="index.html" class="secondary-link">← Volver a inicio</a>
+    </div>
+
+    <!-- Pantalla de la propuesta -->
+    <div class="container hidden" id="proposalScreen">
+        <h1 id="titulo">¿Quieres ser mi novia?</h1>
+        <p id="mensaje">
+            Desde que te conocí, cada día se ha vuelto más especial.<br>
+            Me gustaría recorrer este camino a tu lado.<br>
+            ¿Aceptas ser mi novia?
+        </p>
+
+        <div class="buttons" id="buttons">
+            <button id="yes">Sí, acepto</button>
+            <button id="no">Todavía no</button>
+        </div>
+
+        <div class="message" id="yesMessage">
+            ¡Qué alegría! Gracias por aceptar.<br>
+            Este es solo el comienzo de algo hermoso.
+        </div>
+
+        <div class="message" id="noMessage">
+            Entiendo. Respeto tu decisión.<br>
+            Seguiré valorando el tiempo que compartimos.
+        </div>
+    </div>
+
+    <script>
+        // Crear corazones flotantes
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 25; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Elementos del login
+        const loginScreen = document.getElementById('loginScreen');
+        const proposalScreen = document.getElementById('proposalScreen');
+        const loginBtn = document.getElementById('loginBtn');
+        const nombreInput = document.getElementById('nombre');
+        const apellidoInput = document.getElementById('apellido');
+        const errorMsg = document.getElementById('errorMsg');
+        const titulo = document.getElementById('titulo');
+        const mensaje = document.getElementById('mensaje');
+
+        // Botón de acceso
+        loginBtn.addEventListener('click', () => {
+            const nombre = nombreInput.value.trim();
+            const apellido = apellidoInput.value.trim();
+
+            if (nombre === '' || apellido === '') {
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            // Personalizar el mensaje
+            titulo.textContent = `Hola ${nombre}, ¿quieres ser mi novia?`;
+            mensaje.innerHTML = `
+                ${nombre} ${apellido}, desde que te conocí, cada día se ha vuelto más especial.<br>
+                Me gustaría recorrer este camino a tu lado.<br>
+                ¿Aceptas ser mi novia?
+            `;
+
+            // Cambiar de pantalla
+            loginScreen.classList.add('hidden');
+            proposalScreen.classList.remove('hidden');
+        });
+
+        // Permitir enviar con Enter
+        [nombreInput, apellidoInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+        });
+
+        // Botones de la propuesta
+        const yesBtn = document.getElementById('yes');
+        const noBtn = document.getElementById('no');
+        const buttons = document.getElementById('buttons');
+        const yesMessage = document.getElementById('yesMessage');
+        const noMessage = document.getElementById('noMessage');
+
+        yesBtn.addEventListener('click', () => {
+            buttons.classList.add('hidden');
+            yesMessage.style.display = 'block';
+        });
+
+        noBtn.addEventListener('click', () => {
+            buttons.classList.add('hidden');
+            noMessage.style.display = 'block';
+        });
+
+        // Efecto sutil en el botón "No"
+        noBtn.addEventListener('mouseover', function() {
+            const x = Math.random() * 80 - 40;
+            const y = Math.random() * 40 - 20;
+            this.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        noBtn.addEventListener('mouseout', function() {
+            this.style.transform = 'translate(0, 0)';
+        });
+    </script>
+</body>
+</html>

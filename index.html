@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una pregunta especial para ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #fbc2eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            animation: float 6s ease-in infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #e91e63;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        p {
+            color: #555;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #444;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #f8bbd9;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #e91e63;
+        }
+
+        #loginBtn {
+            width: 100%;
+            background: #e91e63;
+            color: white;
+        }
+
+        #loginBtn:hover {
+            background: #c2185b;
+            transform: scale(1.03);
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            min-height: 360px;
+            padding: 30px;
+            background: linear-gradient(180deg, #fff 0%, #ffe8f0 100%);
+            border-radius: 22px;
+            box-shadow: inset 0 0 0 1px rgba(233, 30, 99, 0.08), 0 20px 60px rgba(0, 0, 0, 0.15);
+            transform-style: preserve-3d;
+            perspective: 1200px;
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            padding: 30px;
+            background: #fff8fb;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+            backface-visibility: hidden;
+            opacity: 0;
+            transform: rotateY(20deg) translateX(30px) scale(0.98);
+            transition: transform 0.6s ease, opacity 0.6s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: left;
+            color: #523a45;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: rotateY(0) translateX(0) scale(1);
+            z-index: 2;
+        }
+
+        .page h2 {
+            color: #c2185b;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+
+        .page p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #5c414b;
+            margin-bottom: 18px;
+        }
+
+        .page ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .page li {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .book-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: #f8bbd9;
+            color: #e91e63;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-button:hover {
+            background: #f0aac8;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.45;
+            cursor: default;
+            background: #f3f3f3;
+            color: #999;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        #yes {
+            background: #e91e63;
+            color: white;
+        }
+
+        #yes:hover {
+            background: #c2185b;
+            transform: scale(1.05);
+        }
+
+        #no {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        #pageCount {
+            color: #8a4b65;
+            font-weight: 600;
+        }
+
+        #no:hover {
+            background: #eee;
+        }
+
+        .message {
+            display: none;
+            margin-top: 30px;
+            font-size: 1.3rem;
+            color: #e91e63;
+            font-weight: 600;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 24px 18px;
+                border-radius: 18px;
+            }
+
+            h1, .page h2 {
+                font-size: 1.45rem;
+            }
+
+            p, .page p, .page li {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+
+            .form-group {
+                margin-bottom: 14px;
+            }
+
+            .buttons, .book-nav {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            button, .nav-button {
+                width: 100%;
+                padding: 12px 18px;
+            }
+
+            .book {
+                min-height: auto;
+                padding: 20px;
+            }
+
+            .page {
+                padding: 22px;
+            }
+
+            .book-nav {
+                margin-top: 18px;
+            }
+
+            #finalVideo {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+
+    <div class="container" id="loginScreen">
+        <h1>Bienvenida</h1>
+        <p>Por favor, ingresa tu nombre y apellido para continuar.</p>
+
+        <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" placeholder="Tu nombre" autocomplete="given-name">
+        </div>
+
+        <div class="form-group">
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" placeholder="Tu apellido" autocomplete="family-name">
+        </div>
+
+        <div class="error" id="errorMsg">Por favor, completa ambos campos.</div>
+
+        <button id="loginBtn">Continuar</button>
+    </div>
+
+    <div class="container hidden" id="bookScreen">
+        <div class="book" id="book">
+            <div class="page active" id="page1">
+                <h2>Mi libro para ti</h2>
+                <p id="bookWelcome">Hola, este pequeño libro está lleno de palabras bonitas y de amor pensado especialmente para ti.</p>
+                <p>Gracias por ser la persona que alegra mis días y hace que cada momento tenga sentido.</p>
+            </div>
+
+            <div class="page" id="page2">
+                <h2>Razones por las que te amo</h2>
+                <ul>
+                    <li>Porque sonríes de una forma que ilumina mi mundo.</li>
+                    <li>Porque tu ternura me hace sentir protegido y feliz.</li>
+                    <li>Porque cada detalle tuyo es un recuerdo que guardo en el corazón.</li>
+                </ul>
+            </div>
+
+            <div class="page" id="page3">
+                <h2>Un sueño juntos</h2>
+                <p>Imagino tardes abrazados, caminatas de la mano y planes llenos de risas.</p>
+                <p>Quiero construir contigo un viaje de cariño, confianza y muchos momentos hermosos.</p>
+            </div>
+
+            <div class="page" id="page4">
+                <h2>Un mensaje para ti</h2>
+                <p>Dicen que el corazón no se vuelve loco por cualquiera,</p>
+                <p>y no hay verdad más cierta que esa, porque mi corazón solo está loco por ti.</p>
+            </div>
+
+            <div class="page" id="page5">
+                <h2>Fe y amor</h2>
+                <p>Aunque el camino sea duro, créeme que quiero caminarlo con Dios y contigo toda la vida.</p>
+                <p style="margin-top: 20px; font-weight: 700;">Génesis 29:20</p>
+            </div>
+
+            <div class="page" id="page6">
+                <h2>Hermosa y amada</h2>
+                <p>Toda tú eres hermosa, amada mía; y en ti no hay mancha.</p>
+                <p style="margin-top: 20px; font-weight: 700;">Cantares 4:7</p>
+            </div>
+
+            <div class="page" id="page7">
+                <h2>Siempre contigo</h2>
+                <p>Gracias por ser mi amor y mi esperanza. Quiero caminar a tu lado con Dios, hoy y siempre.</p>
+                <p style="margin-top: 18px; font-size: 1.1rem; font-weight: 600;">Toda tú eres hermosa, amada mía; y en ti no hay mancha.</p>
+                <p style="margin-top: 12px; font-weight: 700;">Cantares 4:7</p>
+            </div>
+
+            <div class="page" id="page8">
+                <h2>Video especial</h2>
+                <p style="margin-bottom: 18px;">Aquí está el video para ti. Se reproducirá automáticamente cuando llegues a esta página.</p>
+                <div style="margin-top: 24px; display: flex; justify-content: center;">
+                    <video id="finalVideo" controls autoplay playsinline width="100%" style="max-width: 420px; border-radius: 18px; box-shadow: 0 12px 24px rgba(0,0,0,0.12); background: #000;">
+                        <source src="WIN_20260808_01_09_14_Pro.mp4" type="video/mp4">
+                        Tu navegador no soporta video HTML5.
+                    </video>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-nav">
+            <button id="prevPage" class="nav-button">← Página anterior</button>
+            <span id="pageCount">Página 1 de 8</span>
+            <button id="nextPage" class="nav-button">Página siguiente →</button>
+        </div>
+    </div>
+
+    <script>
+        // Crear corazones flotantes
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 25; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Botones
+        const loginScreen = document.getElementById('loginScreen');
+        const bookScreen = document.getElementById('bookScreen');
+        const loginBtn = document.getElementById('loginBtn');
+        const nombreInput = document.getElementById('nombre');
+        const apellidoInput = document.getElementById('apellido');
+        const errorMsg = document.getElementById('errorMsg');
+        const bookWelcome = document.getElementById('bookWelcome');
+        const pageCount = document.getElementById('pageCount');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        const pages = Array.from(document.querySelectorAll('.page'));
+        const yesBtn = document.getElementById('yes');
+        const noBtn = document.getElementById('no');
+        const buttons = document.getElementById('buttons');
+        const yesMessage = document.getElementById('yesMessage');
+        const noMessage = document.getElementById('noMessage');
+
+        let currentPage = 0;
+
+        function updateBook() {
+            pages.forEach((page, index) => {
+                page.classList.toggle('active', index === currentPage);
+            });
+            pageCount.textContent = `Página ${currentPage + 1} de ${pages.length}`;
+            prevPage.disabled = currentPage === 0;
+            nextPage.disabled = currentPage === pages.length - 1;
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const nombre = nombreInput.value.trim();
+            const apellido = apellidoInput.value.trim();
+
+            if (nombre === '' || apellido === '') {
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            bookWelcome.textContent = `Hola ${nombre}, este pequeño libro está lleno de palabras bonitas y de amor pensado especialmente para ti.`;
+
+            loginScreen.classList.add('hidden');
+            bookScreen.classList.remove('hidden');
+            currentPage = 0;
+            updateBook();
+        });
+
+        [nombreInput, apellidoInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+        });
+
+        prevPage.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage -= 1;
+                updateBook();
+            }
+        });
+
+        nextPage.addEventListener('click', () => {
+            if (currentPage < pages.length - 1) {
+                currentPage += 1;
+                updateBook();
+            }
+        });
+
+        if (yesBtn && noBtn && buttons && yesMessage && noMessage) {
+            yesBtn.addEventListener('click', () => {
+                buttons.classList.add('hidden');
+                yesMessage.style.display = 'block';
+            });
+
+            noBtn.addEventListener('click', () => {
+                buttons.classList.add('hidden');
+                noMessage.style.display = 'block';
+            });
+
+            noBtn.addEventListener('mouseover', function() {
+                const x = Math.random() * 80 - 40;
+                const y = Math.random() * 40 - 20;
+                this.style.transform = `translate(${x}px, ${y}px)`;
+            });
+
+            noBtn.addEventListener('mouseout', function() {
+                this.style.transform = 'translate(0, 0)';
+            });
+        }
+    </script>
+</body>
+</html>
